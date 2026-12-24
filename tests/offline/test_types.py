@@ -1,4 +1,4 @@
-from pycomm3 import n_bytes
+from pycomm3 import STRINGN, n_bytes
 from pycomm3.custom_types import ModuleIdentityObject
 from io import BytesIO
 
@@ -40,3 +40,8 @@ def test_n_bytes():
 
 # TODO: a whole lot of tests
 
+def test_stringn_empty():
+    for char_size in (1, 2, 4):
+        encoded = STRINGN.encode('', char_size)
+        assert STRINGN.decode(encoded) == ''
+        assert STRINGN.decode(BytesIO(encoded + b'rest')) == ''
