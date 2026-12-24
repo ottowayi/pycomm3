@@ -552,6 +552,18 @@ class STRING2(StringDataType):
     len_type = UINT
     encoding = "utf-16-le"
 
+    @classmethod
+    def _encode(cls, value: str, *args, **kwargs) -> bytes:
+        data = value.encode(cls.encoding)
+        return cls.len_type.encode(len(data) // 2) + data
+
+    @classmethod
+    def _decode(cls, stream: BytesIO) -> str:
+        char_count = cls.len_type.decode(stream)
+        if char_count == 0:
+            return ""
+        return cls._stream_read(stream, char_count * 2).decode(cls.encoding)
+
 
 class FTIME(DINT):
     """
