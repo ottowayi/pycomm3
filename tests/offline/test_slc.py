@@ -12,7 +12,7 @@ from unittest import mock
 import pytest
 from pycomm3.exceptions import ResponseError, RequestError
 
-from pycomm3.slc_driver import SLCDriver, _parse_read_reply
+from pycomm3.slc_driver import SLCDriver, _parse_read_reply, parse_tag
 from pycomm3.tag import Tag
 
 CONNECT_PATH = '192.168.1.100/1'
@@ -76,3 +76,15 @@ def test__parse_read_reply_raises_dataerror_if_exception():
 
     with pytest.raises(ResponseError):
         _parse_read_reply('bad', 'data')
+
+
+@pytest.mark.parametrize('address, word, bit', [
+    ('B3/0', 0, 0),
+    ('B3/20', 1, 4),
+    ('B3/4095', 255, 15),
+])
+def test_parse_tag_bit_file_bit_number(address, word, bit):
+    tag = parse_tag(address)
+
+    assert tag['element_number'] == word
+    assert tag['sub_element'] == bit
